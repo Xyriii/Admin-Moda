@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MODA — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><h2>MO<span>DA</span></h2><p>Admin Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="#" class="active" data-tab="dashboard"><i class="fas fa-chart-simple"></i> <span>Dashboard</span></a>
+    <a href="#" data-tab="products"><i class="fas fa-tshirt"></i> <span>Products</span></a>
+    <a href="#" data-tab="orders"><i class="fas fa-truck"></i> <span>Orders</span></a>
+    <a href="#" data-tab="promotions"><i class="fas fa-tag"></i> <span>Promotions</span></a>
+    <a href="#" data-tab="settings"><i class="fas fa-sliders"></i> <span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="index.html" target="_blank"><i class="fas fa-external-link-alt"></i> <span>View Store</span></a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="main-header">
+    <h1><span>//</span> <span id="pageTitle">Dashboard</span></h1>
+    <div class="header-actions">
+      <a href="index.html" target="_blank"><i class="fas fa-eye"></i> Preview Store</a>
+      <button class="btn-primary" onclick="saveAll()"><i class="fas fa-save"></i> Publish Changes</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="section-tab active" id="tab-dashboard">
+    <div class="stats">
+      <div class="stat-card"><i class="fas fa-tshirt"></i><h3 id="statProducts">0</h3><p>Products</p></div>
+      <div class="stat-card"><i class="fas fa-shopping-bag"></i><h3 id="statOrders">0</h3><p>Orders</p></div>
+      <div class="stat-card"><i class="fas fa-tag"></i><h3 id="statPromos">0</h3><p>Promotions</p></div>
+      <div class="stat-card"><i class="fas fa-database"></i><h3 id="statStorage" style="font-size:1.2rem">--</h3><p>Data Source</p></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Admin <span>Guide</span></h2></div>
+      <div class="card-body">
+        <div class="guide-section">
+          <h4><i class="fas fa-tshirt"></i> Managing Products</h4>
+          <ol class="guide-steps">
+            <li>Go to <strong>Products</strong> tab in the sidebar.</li>
+            <li>Click <strong>"Add Product"</strong> to create a new item, or click the <i class="fas fa-pen" style="color:#C9A96E"></i> icon to edit an existing one.</li>
+            <li>Fill in the name, category, price, image URL, sizes, colors, and description.</li>
+            <li>Click <strong>"Save Product"</strong> to store it. Then click <strong>"Publish Changes"</strong> to apply to the live store.</li>
+          </ol>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-tag"></i> Managing Promotions &amp; Vouchers</h4>
+          <ol class="guide-steps">
+            <li>Go to <strong>Promotions</strong> tab.</li>
+            <li>Edit the <strong>offer cards</strong> (title, description, promo code) shown on the store.</li>
+            <li>Edit the <strong>voucher codes</strong> that customers can use at checkout. Set type (percent/fixed/free_shipping), value, and minimum order.</li>
+            <li>Edit the <strong>features strip</strong> (the 4 benefit items shown below offers).</li>
+          </ol>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-truck"></i> Managing Orders</h4>
+          <ol class="guide-steps">
+            <li>Go to <strong>Orders</strong> tab to see all customer orders.</li>
+            <li>View order details including items, total, and customer info.</li>
+            <li>Change the <strong>status</strong> dropdown to update the order (Pending &rarr; Processing &rarr; Shipped &rarr; Delivered).</li>
+            <li>Status changes are reflected immediately on the customer's Order Tracking page.</li>
+          </ol>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-sliders"></i> Store Settings</h4>
+          <ol class="guide-steps">
+            <li>Go to <strong>Settings</strong> tab to update store name, tagline, hero content, and social links.</li>
+            <li>Click <strong>"Publish Changes"</strong> to apply all edits across the store.</li>
+            <li>Use <strong>"Reset to Defaults"</strong> to revert to original data, or <strong>"Export JSON"</strong> to back up your configuration.</li>
+          </ol>
+        </div>
+        <p style="margin-top:16px;color:#B0A89F;font-size:0.82rem"><i class="fas fa-info-circle"></i> All data is stored in your browser's localStorage. Clearing your data will reset all custom changes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="section-tab" id="tab-products">
+    <div class="card">
+      <div class="card-header"><h2>Manage <span>Products</span></h2>
+        <button class="btn btn-dark btn-sm" onclick="openProductModal()"><i class="fas fa-plus"></i> Add Product</button>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap"><table><thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Badge</th><th>Rating</th><th></th></tr></thead><tbody id="productTableBody"></tbody></table></div>
+        <div id="productEmpty" class="empty-state" style="display:none"><i class="fas fa-tshirt"></i><p>No products yet.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="section-tab" id="tab-orders">
+    <div class="card">
+      <div class="card-header"><h2>Manage <span>Orders</span></h2></div>
+      <div class="card-body">
+        <div class="table-wrap"><table><thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody id="orderTableBody"></tbody></table></div>
+        <div id="orderEmpty" class="empty-state" style="display:none"><i class="fas fa-shopping-bag"></i><p>No orders yet.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMOTIONS -->
+  <div class="section-tab" id="tab-promotions">
+    <div class="card">
+      <div class="card-header"><h2>Promotional <span>Offers</span></h2></div>
+      <div class="card-body" id="promoEditor">
+        <p style="color:#B0A89F;font-size:0.85rem;margin-bottom:20px">Edit the promotional offer cards shown on the store.</p>
+        <div id="promoList"></div>
+        <button class="btn btn-outline btn-sm" onclick="addPromo()"><i class="fas fa-plus"></i> Add Offer</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Voucher <span>Codes</span></h2></div>
+      <div class="card-body">
+        <p style="color:#B0A89F;font-size:0.85rem;margin-bottom:16px">Vouchers customers can use at checkout.</p>
+        <div id="voucherList"></div>
+        <button class="btn btn-outline btn-sm" onclick="addVoucher()"><i class="fas fa-plus"></i> Add Voucher</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Features <span>Strip</span></h2></div>
+      <div class="card-body">
+        <p style="color:#B0A89F;font-size:0.85rem;margin-bottom:16px">Edit the feature items shown below promotions.</p>
+        <div id="featuresEditor"></div>
+        <button class="btn btn-outline btn-sm" onclick="addFeature()" style="margin-top:12px"><i class="fas fa-plus"></i> Add Feature</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="section-tab" id="tab-settings">
+    <div class="card">
+      <div class="card-header"><h2>Store <span>Settings</span></h2></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Store Name</label><input id="setStoreName"></div>
+          <div class="form-group"><label>Tagline</label><input id="setTagline"></div>
+          <div class="form-group full"><label>Hero Title</label><input id="setHeroTitle"></div>
+          <div class="form-group full"><label>Hero Subtitle</label><textarea id="setHeroSub" rows="2"></textarea></div>
+          <div class="form-group full"><label>Hero Image URL</label><input id="setHeroImg"></div>
+          <div class="form-group"><label>CTA Button Text</label><input id="setCta"></div>
+          <div class="form-group"><label>Footer Copyright</label><input id="setFooter"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Social <span>Links</span></h2></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Instagram</label><input id="setInstagram"></div>
+          <div class="form-group"><label>Pinterest</label><input id="setPinterest"></div>
+          <div class="form-group"><label>TikTok</label><input id="setTiktok"></div>
+          <div class="form-group"><label>YouTube</label><input id="setYoutube"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Data <span>Management</span></h2></div>
+      <div class="card-body">
+        <p style="color:#6B6560;font-size:0.85rem;margin-bottom:16px">Reset all data to JSON defaults, or export your configuration.</p>
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="resetData()"><i class="fas fa-undo"></i> Reset to Defaults</button>
+          <button class="btn btn-outline" onclick="exportData()"><i class="fas fa-download"></i> Export JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-bg" id="productModalBg">
+  <div class="modal-box">
+    <h3><span>//</span> <span id="productModalTitle">Add Product</span></h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Name</label><input id="pfName"></div>
+      <div class="form-group"><label>Category</label><select id="pfCategory"><option value="Tops">Tops</option><option value="Bottoms">Bottoms</option><option value="Outerwear">Outerwear</option><option value="Dresses">Dresses</option><option value="Accessories">Accessories</option><option value="Shoes">Shoes</option></select></div>
+      <div class="form-group"><label>Price ($)</label><input id="pfPrice" type="number" step="0.01"></div>
+      <div class="form-group"><label>Old Price ($)</label><input id="pfOldPrice" type="number" step="0.01"></div>
+      <div class="form-group"><label>Image URL</label><input id="pfImage"></div>
+      <div class="form-group"><label>Badge</label><input id="pfBadge"></div>
+      <div class="form-group full"><label>Description</label><textarea id="pfDesc" rows="2"></textarea></div>
+      <div class="form-group"><label>Sizes (comma)</label><input id="pfSizes"></div>
+      <div class="form-group"><label>Colors (hex, comma)</label><input id="pfColors"></div>
+      <div class="form-group full"><label>Additional Images (URLs, comma)</label><input id="pfImages"></div>
+    </div>
+    <input type="hidden" id="pfId">
+    <div class="btn-group"><button class="btn btn-dark" onclick="saveProduct()"><i class="fas fa-check"></i> Save</button><button class="btn btn-outline" onclick="closeProductModal()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-bg" id="orderModalBg">
+  <div class="modal-box">
+    <h3><span>//</span> <span id="orderModalTitle">Order Details</span></h3>
+    <div id="orderDetailContent"></div>
+    <div class="btn-group"><button class="btn btn-outline" onclick="document.getElementById('orderModalBg').classList.remove('open')">Close</button></div>
+  </div>
+</div>
+
+<div class="toast-admin" id="toastAdmin"><i class="fas fa-check-circle"></i><span id="toastAdminMsg">Saved!</span></div>
+
+<script>
+var FB_PRODUCTS = [
+  {id:1,name:"Merino Wool Crew",category:"Tops",price:89,oldPrice:120,image:"https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400&h=500&fit=crop",rating:4.8,sizes:["S","M","L","XL"],colors:["#1E1E1E","#D4C5A9","#8B7355"],description:"Luxuriously soft merino wool crew neck sweater.",badge:"Best Seller",images:["https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&h=700&fit=crop"]},
+  {id:2,name:"Tailored Linen Shirt",category:"Tops",price:68,oldPrice:null,image:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=500&fit=crop",rating:4.6,sizes:["XS","S","M","L","XL"],colors:["#F5F0EB","#1E1E1E","#D4C5A9"],description:"Premium European linen shirt.",badge:null,images:["https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=700&fit=crop"]}
+];
+var FB_SITE = {
+  store:{name:"MODA",tagline:"Timeless elegance.",footer:"&copy; 2026 MODA."},
+  hero:{title:"The Art of Refined Dressing",subtitle:"Discover our curated collection.",cta:"Explore Collection",image:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=600&fit=crop"},
+  promotions:[{id:1,title:"Complimentary Shipping",desc:"On all orders over $200",code:"SHIPFREE"},{id:2,title:"New Member Offer",desc:"10% off",code:"WELCOME10"},{id:3,title:"Seasonal Edit",desc:"Up to 30% off",code:"SEASON30"}],
+  vouchers:[{code:"SHIPFREE",type:"free_shipping",value:0,label:"Free Shipping",minOrder:200},{code:"WELCOME10",type:"percent",value:10,label:"10% Off",minOrder:0},{code:"SEASON30",type:"percent",value:30,label:"30% Off",minOrder:0},{code:"MODA20",type:"fixed",value:20,label:"$20 Off",minOrder:100}],
+  features:["Free shipping worldwide","30-day easy returns","Ethically sourced materials","Made-to-order available"],
+  social:{instagram:"#",pinterest:"#",tiktok:"#",youtube:"#"}
+};
+
+var products=[],siteData={},orders=[],editingProductId=null;
+var toast=document.getElementById('toastAdmin'),toastMsg=document.getElementById('toastAdminMsg');
+function showAdminToast(msg){toastMsg.textContent=msg;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove('show');},2600);}
+function esc(s){return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function setField(id,val){var el=document.getElementById(id);if(el)el.value=val!=null?val:'';}
+
+/* TABS */
+document.querySelectorAll('.sidebar-nav a').forEach(function(a){
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    document.querySelectorAll('.sidebar-nav a').forEach(function(x){x.classList.remove('active');});
+    a.classList.add('active');
+    document.querySelectorAll('.section-tab').forEach(function(t){t.classList.remove('active');});
+    var tab=document.getElementById('tab-'+a.dataset.tab);
+    if(tab)tab.classList.add('active');
+    document.getElementById('pageTitle').textContent=a.dataset.tab.charAt(0).toUpperCase()+a.dataset.tab.slice(1);
+  });
+});
+
+/* LOAD */
+function loadData(){
+  var stored=JSON.parse(localStorage.getItem('moda_overrides')||'{}');
+  orders=JSON.parse(localStorage.getItem('moda_orders')||'[]');
+  Promise.all([
+    fetch('products.json').then(function(r){return r.json();}).catch(function(){return null;}),
+    fetch('site-data.json').then(function(r){return r.json();}).catch(function(){return null;})
+  ]).then(function(results){
+    if(stored.products&&stored.products.length)products=stored.products;
+    else if(results[0])products=results[0];
+    else products=FB_PRODUCTS;
+    if(stored.siteData)siteData=stored.siteData;
+    else if(results[1])siteData=results[1];
+    else siteData=FB_SITE;
+    if(!siteData.vouchers)siteData.vouchers=FB_SITE.vouchers;
+    renderProductTable();renderOrderTable();renderPromoEditor();renderVoucherEditor();renderFeaturesEditor();renderSettings();updateStats();
+  });
+}
+
+/* STATS */
+function updateStats(){
+  document.getElementById('statProducts').textContent=products.length;
+  document.getElementById('statOrders').textContent=orders.length;
+  document.getElementById('statPromos').textContent=(siteData.promotions||[]).length;
+  document.getElementById('statStorage').textContent=localStorage.getItem('moda_overrides')?'Custom':'Default';
+}
+
+/* PRODUCTS */
+function renderProductTable(){
+  var tbody=document.getElementById('productTableBody'),empty=document.getElementById('productEmpty');
+  if(!products.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  tbody.innerHTML=products.map(function(p){
+    var badge=p.badge?'<span style="background:#C9A96E;color:#fff;padding:2px 10px;font-size:0.65rem;border-radius:2px">'+esc(p.badge)+'</span>':'--';
+    return '<tr><td><img class="table-img" src="'+p.image+'" alt="'+esc(p.name)+'"></td><td><span class="table-name">'+esc(p.name)+'</span></td><td><span class="table-cat">'+p.category+'</span></td><td><span class="table-price">$'+Number(p.price).toFixed(2)+'</span></td><td>'+badge+'</td><td>'+(p.rating||'--')+'</td><td><div class="table-actions"><button class="btn-icon" onclick="editProduct('+p.id+')" title="Edit"><i class="fas fa-pen"></i></button><button class="btn-icon danger" onclick="deleteProduct('+p.id+')" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>';
+  }).join('');
+}
+function openProductModal(prod){
+  editingProductId=prod?prod.id:null;
+  document.getElementById('productModalTitle').textContent=prod?'Edit Product':'Add Product';
+  setField('pfId',prod?prod.id:'');
+  setField('pfName',prod?prod.name:'');
+  var catEl=document.getElementById('pfCategory');if(catEl)catEl.value=prod?prod.category:'Tops';
+  setField('pfPrice',prod?prod.price:'');
+  setField('pfOldPrice',prod?(prod.oldPrice||''):'');
+  setField('pfImage',prod?prod.image:'');
+  setField('pfBadge',prod?(prod.badge||''):'');
+  setField('pfDesc',prod?(prod.description||''):'');
+  setField('pfSizes',prod?prod.sizes.join(', '):'');
+  setField('pfColors',prod?prod.colors.join(', '):'');
+  setField('pfImages',prod&&prod.images?prod.images.join(', '):'');
+  document.getElementById('productModalBg').classList.add('open');
+}
+function closeProductModal(){document.getElementById('productModalBg').classList.remove('open');}
+function saveProduct(){
+  var id=editingProductId||Date.now();
+  var name=document.getElementById('pfName').value.trim();if(!name){showAdminToast('Enter a product name.');return;}
+  var price=parseFloat(document.getElementById('pfPrice').value);if(isNaN(price)){showAdminToast('Enter a valid price.');return;}
+  var sizes=document.getElementById('pfSizes').value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+  var colors=document.getElementById('pfColors').value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+  var images=document.getElementById('pfImages').value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+  var image=document.getElementById('pfImage').value.trim()||'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400&h=500&fit=crop';
+  var oldPrice=parseFloat(document.getElementById('pfOldPrice').value)||null;
+  var prod={id:editingProductId||id,name:name,category:document.getElementById('pfCategory').value,price:price,oldPrice:oldPrice&&oldPrice>0?oldPrice:null,image:image,rating:4.5,sizes:sizes.length?sizes:['S','M','L'],colors:colors.length?colors:['#1E1E1E'],description:document.getElementById('pfDesc').value.trim()||'Premium quality.',badge:document.getElementById('pfBadge').value.trim()||null,images:images.length?images:[image]};
+  if(editingProductId){var idx=products.findIndex(function(p){return p.id===editingProductId;});if(idx>-1)products[idx]=prod;}
+  else products.push(prod);
+  closeProductModal();renderProductTable();updateStats();saveToStorage();showAdminToast('Product saved');
+}
+function editProduct(id){var p=products.find(function(x){return x.id===id;});if(p)openProductModal(p);}
+function deleteProduct(id){if(!confirm('Delete this product?'))return;products=products.filter(function(p){return p.id!==id;});renderProductTable();updateStats();saveToStorage();showAdminToast('Product deleted');}
+
+/* ORDERS */
+function renderOrderTable(){
+  var tbody=document.getElementById('orderTableBody'),empty=document.getElementById('orderEmpty');
+  if(!orders.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  var statusLabels={pending:'Pending',processing:'Processing',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'};
+  tbody.innerHTML=orders.map(function(o,i){
+    var itemCount=o.items?o.items.reduce(function(s,x){return s+x.qty;},0):0;
+    var dateStr=o.date?new Date(o.date).toLocaleDateString():'--';
+    return '<tr><td><strong>'+o.id+'</strong></td><td>'+esc(o.name)+'<br><span style="color:#B0A89F;font-size:0.75rem">'+esc(o.phone)+'</span></td>'+
+      '<td>'+itemCount+' items</td><td>$'+Number(o.total).toFixed(2)+'</td><td>'+o.payment+'</td><td>'+dateStr+'</td>'+
+      '<td><select class="status-select" data-order-idx="'+i+'" onchange="updateOrderStatus('+i+',this.value)">'+
+        '<option value="pending"'+(o.status==='pending'?' selected':'')+'>Pending</option>'+
+        '<option value="processing"'+(o.status==='processing'?' selected':'')+'>Processing</option>'+
+        '<option value="shipped"'+(o.status==='shipped'?' selected':'')+'>Shipped</option>'+
+        '<option value="delivered"'+(o.status==='delivered'?' selected':'')+'>Delivered</option>'+
+        '<option value="cancelled"'+(o.status==='cancelled'?' selected':'')+'>Cancelled</option>'+
+      '</select></td>'+
+      '<td><button class="btn-icon" onclick="viewOrder('+i+')" title="View"><i class="fas fa-eye"></i></button></td></tr>';
+  }).join('');
+}
+function updateOrderStatus(idx,status){orders[idx].status=status;localStorage.setItem('moda_orders',JSON.stringify(orders));showAdminToast('Order '+orders[idx].id+' updated to '+status);}
+function viewOrder(idx){
+  var o=orders[idx];if(!o)return;
+  var statusLabels={pending:'Pending',processing:'Processing',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'};
+  var itemsHtml=o.items?o.items.map(function(item){
+    return '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem;border-bottom:1px solid rgba(30,30,30,0.04)">'+
+      '<span>'+esc(item.name)+' x'+item.qty+'</span><span>$'+Number(item.price*item.qty).toFixed(2)+'</span></div>';
+  }).join(''):'';
+  document.getElementById('orderModalTitle').textContent=o.id;
+  document.getElementById('orderDetailContent').innerHTML=
+    '<div style="background:#F8F5F0;padding:16px;border-radius:2px;margin-bottom:16px">'+
+    '<div class="order-result-row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.85rem"><strong>Customer</strong><span>'+esc(o.name)+'</span></div>'+
+    '<div class="order-result-row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.85rem"><strong>Phone</strong><span>'+esc(o.phone)+'</span></div>'+
+    '<div class="order-result-row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.85rem"><strong>Address</strong><span>'+esc(o.address)+'</span></div>'+
+    (o.city?'<div class="order-result-row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.85rem"><strong>City</strong><span>'+esc(o.city)+'</span></div>':'')+
+    '<div class="order-result-row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.85rem"><strong>Payment</strong><span>'+o.payment+'</span></div>'+
+    '<div class="order-result-row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.85rem"><strong>Status</strong><span class="status-badge status-'+o.status+'">'+(statusLabels[o.status]||o.status)+'</span></div>'+
+    '</div>'+
+    '<h4 style="font-size:0.85rem;margin-bottom:8px">Items</h4>'+itemsHtml+
+    '<div style="display:flex;justify-content:space-between;font-weight:600;padding:12px 0;border-top:1px solid rgba(30,30,30,0.1);margin-top:8px">'+
+    '<span>Total</span><span>$'+Number(o.total).toFixed(2)+'</span></div>';
+  document.getElementById('orderModalBg').classList.add('open');
+}
+
+/* PROMOTIONS */
+function renderPromoEditor(){
+  var list=document.getElementById('promoList'),promos=siteData.promotions||[];
+  if(!promos.length){list.innerHTML='<div class="empty-state" style="padding:20px"><p>No promotions yet.</p></div>';return;}
+  list.innerHTML=promos.map(function(p,i){
+    return '<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:12px;padding:12px;background:#F8F5F0;border-radius:2px">'+
+      '<div class="form-group" style="margin:0"><label>Title</label><input value="'+esc(p.title)+'" data-idx="'+i+'" class="promo-title"></div>'+
+      '<div class="form-group" style="margin:0"><label>Description</label><input value="'+esc(p.desc)+'" data-idx="'+i+'" class="promo-desc"></div>'+
+      '<div class="form-group" style="margin:0"><label>Code</label><input value="'+esc(p.code)+'" data-idx="'+i+'" class="promo-code"></div>'+
+      '<button class="btn-icon danger" onclick="deletePromo('+i+')" style="margin-bottom:4px"><i class="fas fa-times"></i></button></div>';
+  }).join('');
+}
+function addPromo(){if(!siteData.promotions)siteData.promotions=[];siteData.promotions.push({id:Date.now(),title:'New Offer',desc:'Description',code:'CODE'});renderPromoEditor();saveToStorage();updateStats();}
+function deletePromo(idx){siteData.promotions.splice(idx,1);renderPromoEditor();saveToStorage();updateStats();showAdminToast('Removed');}
+
+/* VOUCHERS */
+function renderVoucherEditor(){
+  var list=document.getElementById('voucherList'),vouchers=siteData.vouchers||[];
+  if(!vouchers.length){list.innerHTML='<div class="empty-state" style="padding:20px"><p>No vouchers yet.</p></div>';return;}
+  list.innerHTML=vouchers.map(function(v,i){
+    return '<div style="display:grid;grid-template-columns:1fr 80px 100px 100px auto;gap:8px;align-items:end;margin-bottom:10px;padding:12px;background:#F8F5F0;border-radius:2px">'+
+      '<div class="form-group" style="margin:0"><label>Code</label><input value="'+esc(v.code)+'" data-idx="'+i+'" class="vchr-code" style="text-transform:uppercase"></div>'+
+      '<div class="form-group" style="margin:0"><label>Type</label><select data-idx="'+i+'" class="vchr-type"><option value="percent"'+(v.type==='percent'?' selected':'')+'>%</option><option value="fixed"'+(v.type==='fixed'?' selected':'')+'>$</option><option value="free_shipping"'+(v.type==='free_shipping'?' selected':'')+'>Ship</option></select></div>'+
+      '<div class="form-group" style="margin:0"><label>Value</label><input value="'+v.value+'" data-idx="'+i+'" class="vchr-value" type="number"></div>'+
+      '<div class="form-group" style="margin:0"><label>Min Order</label><input value="'+v.minOrder+'" data-idx="'+i+'" class="vchr-min" type="number"></div>'+
+      '<button class="btn-icon danger" onclick="deleteVoucher('+i+')" style="margin-bottom:4px"><i class="fas fa-times"></i></button></div>';
+  }).join('');
+}
+function addVoucher(){if(!siteData.vouchers)siteData.vouchers=[];siteData.vouchers.push({code:'NEW',type:'percent',value:10,label:'10% Off',minOrder:0});renderVoucherEditor();saveToStorage();}
+function deleteVoucher(idx){siteData.vouchers.splice(idx,1);renderVoucherEditor();saveToStorage();showAdminToast('Removed');}
+
+/* FEATURES */
+function renderFeaturesEditor(){
+  var container=document.getElementById('featuresEditor'),features=siteData.features||[];
+  container.innerHTML=features.map(function(f,i){
+    return '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">'+
+      '<input value="'+esc(f)+'" data-idx="'+i+'" class="feature-input" style="flex:1;padding:10px 14px;border:1px solid rgba(30,30,30,0.1);font-size:0.85rem;background:#F8F5F0;border-radius:2px;outline:none">'+
+      '<button class="btn-icon danger" onclick="deleteFeature('+i+')"><i class="fas fa-times"></i></button></div>';
+  }).join('');
+}
+function deleteFeature(idx){siteData.features.splice(idx,1);renderFeaturesEditor();saveToStorage();}
+function addFeature(){if(!siteData.features)siteData.features=[];siteData.features.push('New feature');renderFeaturesEditor();saveToStorage();}
+
+/* LIVE INPUT SAVE */
+document.addEventListener('input',function(e){
+  if(e.target.classList.contains('promo-title')){var i=+e.target.dataset.idx;siteData.promotions[i].title=e.target.value;saveToStorage();}
+  if(e.target.classList.contains('promo-desc')){var i=+e.target.dataset.idx;siteData.promotions[i].desc=e.target.value;saveToStorage();}
+  if(e.target.classList.contains('promo-code')){var i=+e.target.dataset.idx;siteData.promotions[i].code=e.target.value;saveToStorage();}
+  if(e.target.classList.contains('feature-input')){var i=+e.target.dataset.idx;siteData.features[i]=e.target.value;saveToStorage();}
+  if(e.target.classList.contains('vchr-code')){var i=+e.target.dataset.idx;siteData.vouchers[i].code=e.target.value.toUpperCase();saveToStorage();}
+  if(e.target.classList.contains('vchr-value')){var i=+e.target.dataset.idx;siteData.vouchers[i].value=parseFloat(e.target.value)||0;saveToStorage();}
+  if(e.target.classList.contains('vchr-min')){var i=+e.target.dataset.idx;siteData.vouchers[i].minOrder=parseFloat(e.target.value)||0;saveToStorage();}
+});
+document.addEventListener('change',function(e){
+  if(e.target.classList.contains('vchr-type')){var i=+e.target.dataset.idx;siteData.vouchers[i].type=e.target.value;saveToStorage();}
+});
+
+/* SETTINGS */
+function renderSettings(){
+  var s=siteData.store||{},h=siteData.hero||{},soc=siteData.social||{};
+  setField('setStoreName',s.name||'MODA');setField('setTagline',s.tagline||'');setField('setFooter',s.footer||'');
+  setField('setHeroTitle',h.title||'');setField('setHeroSub',h.subtitle||'');setField('setHeroImg',h.image||'');setField('setCta',h.cta||'');
+  setField('setInstagram',soc.instagram||'#');setField('setPinterest',soc.pinterest||'#');setField('setTiktok',soc.tiktok||'#');setField('setYoutube',soc.youtube||'#');
+}
+
+function saveToStorage(){localStorage.setItem('moda_overrides',JSON.stringify({products:products,siteData:siteData}));}
+function saveAll(){
+  if(!siteData.store)siteData.store={};if(!siteData.hero)siteData.hero={};if(!siteData.social)siteData.social={};
+  siteData.store.name=document.getElementById('setStoreName').value;
+  siteData.store.tagline=document.getElementById('setTagline').value;
+  siteData.store.footer=document.getElementById('setFooter').value;
+  siteData.hero.title=document.getElementById('setHeroTitle').value;
+  siteData.hero.subtitle=document.getElementById('setHeroSub').value;
+  siteData.hero.image=document.getElementById('setHeroImg').value;
+  siteData.hero.cta=document.getElementById('setCta').value;
+  siteData.social.instagram=document.getElementById('setInstagram').value;
+  siteData.social.pinterest=document.getElementById('setPinterest').value;
+  siteData.social.tiktok=document.getElementById('setTiktok').value;
+  siteData.social.youtube=document.getElementById('setYoutube').value;
+  saveToStorage();showAdminToast('All changes published!');
+}
+function resetData(){if(!confirm('Reset all data to defaults?'))return;if(!confirm('Are you sure?'))return;localStorage.removeItem('moda_overrides');showAdminToast('Reset. Reloading...');setTimeout(function(){location.reload();},800);}
+function exportData(){var data={products:products,siteData:siteData};var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moda-backup.json';a.click();showAdminToast('Exported!');}
+
+/* MODAL BACKDROP */
+document.getElementById('productModalBg').addEventListener('click',function(e){if(e.target===document.getElementById('productModalBg'))closeProductModal();});
+document.getElementById('orderModalBg').addEventListener('click',function(e){if(e.target===document.getElementById('orderModalBg'))document.getElementById('orderModalBg').classList.remove('open');});
+
+loadData();
+</script>
+</body>
+</html>

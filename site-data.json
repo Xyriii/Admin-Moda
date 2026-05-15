@@ -1,0 +1,36 @@
+{
+  "store": {
+    "name": "MODA",
+    "tagline": "Timeless elegance, crafted for you.",
+    "footer": "&copy; 2026 MODA. All rights reserved."
+  },
+  "hero": {
+    "title": "The Art of Refined Dressing",
+    "subtitle": "Discover our curated collection of timeless essentials. Garments made to last, designed to impress.",
+    "cta": "Explore Collection",
+    "image": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=600&fit=crop"
+  },
+  "promotions": [
+    { "id": 1, "title": "Complimentary Shipping", "desc": "On all orders over $200", "code": "SHIPFREE" },
+    { "id": 2, "title": "New Member Offer", "desc": "10% off your first purchase", "code": "WELCOME10" },
+    { "id": 3, "title": "Seasonal Edit", "desc": "Up to 30% off selected styles", "code": "SEASON30" }
+  ],
+  "vouchers": [
+    { "code": "SHIPFREE", "type": "free_shipping", "value": 0, "label": "Free Shipping", "minOrder": 200 },
+    { "code": "WELCOME10", "type": "percent", "value": 10, "label": "10% Off", "minOrder": 0 },
+    { "code": "SEASON30", "type": "percent", "value": 30, "label": "30% Off", "minOrder": 0 },
+    { "code": "MODA20", "type": "fixed", "value": 20, "label": "$20 Off", "minOrder": 100 }
+  ],
+  "features": [
+    "Free shipping worldwide",
+    "30-day easy returns",
+    "Ethically sourced materials",
+    "Made-to-order available"
+  ],
+  "social": {
+    "instagram": "#",
+    "pinterest": "#",
+    "tiktok": "#",
+    "youtube": "#"
+  }
+}
